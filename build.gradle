@@ -15,7 +15,7 @@
  */
 
 plugins {
-    id 'java'
+    id 'java-library'
 }
 
 repositories {
@@ -43,7 +43,7 @@ apply plugin: 'maven-publish'
 defaultTasks 'clean', 'build', 'publishToMavenLocal'
 
 tasks.withType(Test) {
-    reports.html.destination = file("${reporting.baseDir}/${name}")
+    reports.html.outputLocation = layout.buildDirectory.dir("reports/${name}")
 }
 
 def projectPom = {
@@ -80,7 +80,7 @@ def projectPom = {
 }
 
 allprojects {
-    apply plugin: 'java'
+    apply plugin: 'java-library'
     apply plugin: 'checkstyle'
     apply plugin: 'signing'
     apply plugin: 'jacoco'
@@ -104,16 +104,20 @@ allprojects {
         }
     }
     configurations {
-        integrationTestCompile.extendsFrom testCompile
-        integrationTestRuntime.extendsFrom testRuntime
-        testArtifacts.extendsFrom testRuntime
+        integrationTestImplementation.extendsFrom testImplementation
+        integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
+        testArtifacts.extendsFrom testRuntimeOnly
+        checkstyle {
+            exclude group: 'com.google.collections', module: 'google-collections'
+        }
     }
 
     [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
     checkstyle {
-        toolVersion = '6.14.1'
+        toolVersion = '10.12.7'
         configFile = new File(rootDir, 'config/checkstyle/jbl_checks.xml')
+        configDirectory = file("${rootDir}/config/checkstyle")
     }
 
     tasks.withType(Test) {
@@ -128,55 +132,50 @@ allprojects {
     }
 
     compileJava {
-        /*
-         * To suppress warnings about using Unsafe and sun.misc
-         */
-        options.compilerArgs << '-XDignore.symbol.file'
         options.fork = true
-        options.forkOptions.executable = 'javac'
 
-        sourceCompatibility = "1.8"
-        targetCompatibility = "1.8"
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     dependencies {
-        checkstyle 'com.puppycrawl.tools:checkstyle:7.3'
+        checkstyle 'com.puppycrawl.tools:checkstyle:10.12.7'
 
-        compile group: 'org.slf4j', name: 'slf4j-api', version: '1.7.25'
+        api group: 'org.slf4j', name: 'slf4j-api', version: '2.0.9'
 
-        testCompile(
-                'org.hamcrest:hamcrest-all:1.3',
-                'junit:junit:4.12',
-                'org.powermock:powermock-module-junit4:1.6.4',
-                'org.powermock:powermock-api-mockito:1.6.4',
-                'org.awaitility:awaitility:2.0.0')
-        testRuntime group: 'ch.qos.logback', name: 'logback-classic', version: '1.1.11'
-        testRuntime group: 'org.slf4j', name: 'log4j-over-slf4j', version: '1.7.25'
-        testRuntime group: 'org.slf4j', name: 'jcl-over-slf4j', version: '1.7.25'
+        testImplementation(
+                'org.hamcrest:hamcrest:2.2',
+                'junit:junit:4.13.2',
+                'org.mockito:mockito-core:5.8.0',
+                'org.awaitility:awaitility:4.2.0')
+        testRuntimeOnly group: 'ch.qos.logback', name: 'logback-classic', version: '1.4.14'
+        testRuntimeOnly group: 'org.slf4j', name: 'log4j-over-slf4j', version: '2.0.9'
+        testRuntimeOnly group: 'org.slf4j', name: 'jcl-over-slf4j', version: '2.0.9'
 
-        integrationTestCompile(
+        integrationTestImplementation(
                 'com.google.code.tempus-fugit:tempus-fugit:1.1')
     }
 
     jacoco {
-        toolVersion = '0.7.6.201602180812'
+        toolVersion = '0.8.11'
     }
 
     jacocoTestReport() {
         dependsOn(project: test)
         reports {
-            html.enabled true
-            xml.enabled true
-            csv.enabled false
+            html.required = true
+            xml.required = true
+            csv.required = false
         }
     }
 
     javadoc {
         title = '<h1>DecisionTree</h1>'
+        options.addStringOption('Xdoclint:none', '-quiet')
     }
 
     task integrationTest(type: Test) {
-        testClassesDir = sourceSets.integrationTest.output.classesDir
+        testClassesDirs = sourceSets.integrationTest.output.classesDirs
         classpath = sourceSets.integrationTest.runtimeClasspath
         outputs.upToDateWhen { false }
     }
@@ -184,17 +183,17 @@ allprojects {
     integrationTest.mustRunAfter test
 
     task sourcesJar(type: Jar) {
-        classifier = 'sources'
+        archiveClassifier = 'sources'
         from sourceSets.main.allSource
     }
 
     task javadocJar(type: Jar, dependsOn: javadoc) {
-        classifier = 'javadoc'
+        archiveClassifier = 'javadoc'
         from javadoc.destinationDir
     }
 
     task testJar(type: Jar, dependsOn: testClasses) {
-        classifier = 'test'
+        archiveClassifier = 'test'
         from sourceSets.test.output
     }
 
@@ -235,12 +234,12 @@ project(':core') {
     description = "Decision Tree evaluation code"
 
     dependencies {
-        compile 'org.agrona:Agrona:0.5.5'
-        compile group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: '2.8.4'
-        compile 'org.swblocks:jbl:1.1.0'
+        api 'org.agrona:agrona:1.20.0'
+        api group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: '2.16.1'
+        api 'org.swblocks:jbl:1.1.0'
 
-        testCompile group: 'com.esotericsoftware', name: 'kryo', version: '4.0.0'
-        testCompile group: 'de.javakaffee', name: 'kryo-serializers', version: '0.37'
+        testImplementation group: 'com.esotericsoftware', name: 'kryo', version: '5.6.0'
+        testImplementation group: 'de.javakaffee', name: 'kryo-serializers', version: '0.45'
     }
 }
 
@@ -248,24 +247,25 @@ project(':persistence-cassandra') {
     description = "Decision Tree Cassandra persistence"
 
     dependencies {
-        compile project(':core')
-        compile project(':change')
-        compile group: 'com.datastax.cassandra', name: 'cassandra-driver-core', version: '3.1.1'
-        compile group: 'com.datastax.cassandra', name: 'cassandra-driver-extras', version: '3.1.0'
-        compile group: 'com.google.guava', name: 'guava', version: '18.0'
+        api project(':core')
+        api project(':change')
+        implementation group: 'com.datastax.cassandra', name: 'cassandra-driver-core', version: '3.11.5'
+        implementation group: 'com.datastax.cassandra', name: 'cassandra-driver-extras', version: '3.11.5'
+        implementation group: 'com.google.guava', name: 'guava', version: '33.0.0-jre'
 
-        testCompile group: 'see JPMCOSE-103', name: 'see JPMCOSE-103', version: '3.1.1.0'
-        testCompile project(path: ":core", configuration: 'testArtifacts')
+        testImplementation project(path: ":core", configuration: 'testArtifacts')
+
+        integrationTestImplementation group: 'org.cassandraunit', name: 'cassandra-unit', version: '3.11.2.0'
 
         // Runtime dependencies for cassandraunit
-        testRuntime group: 'org.codehaus.jackson', name: 'jackson-mapper-asl', version: '1.9.13'
-        testRuntime group: 'com.github.stephenc.high-scale-lib', name: 'high-scale-lib', version: '1.1.2'
-        testRuntime group: 'com.googlecode.json-simple', name: 'json-simple', version: '1.1'
-        testRuntime group: 'org.fusesource', name: 'sigar', version: '1.6.4'
-        testRuntime group: 'com.googlecode.concurrent-trees', name: 'concurrent-trees', version: '2.4.0'
-        testRuntime group: 'com.googlecode.concurrentlinkedhashmap', name: 'concurrentlinkedhashmap-lru', version: '1.4'
-        testRuntime group: 'com.clearspring.analytics', name: 'stream', version: '2.7.0'
-        testRuntime group: 'org.xerial.snappy', name: 'snappy-java', version: '1.0.5'
+        testRuntimeOnly group: 'org.codehaus.jackson', name: 'jackson-mapper-asl', version: '1.9.13'
+        testRuntimeOnly group: 'com.github.stephenc.high-scale-lib', name: 'high-scale-lib', version: '1.1.2'
+        testRuntimeOnly group: 'com.googlecode.json-simple', name: 'json-simple', version: '1.1'
+        testRuntimeOnly group: 'org.fusesource', name: 'sigar', version: '1.6.4'
+        testRuntimeOnly group: 'com.googlecode.concurrent-trees', name: 'concurrent-trees', version: '2.4.0'
+        testRuntimeOnly group: 'com.googlecode.concurrentlinkedhashmap', name: 'concurrentlinkedhashmap-lru', version: '1.4'
+        testRuntimeOnly group: 'com.clearspring.analytics', name: 'stream', version: '2.7.0'
+        testRuntimeOnly group: 'org.xerial.snappy', name: 'snappy-java', version: '1.1.10.5'
     }
 }
 
@@ -273,10 +273,10 @@ project(':persistence-json-jackson') {
     description = "Decision Tree JSON Jackson persistence"
 
     dependencies {
-        compile project(':core')
-        compile project(':change')
+        api project(':core')
+        api project(':change')
 
-        testCompile project(path: ":core", configuration: 'testArtifacts')
+        testImplementation project(path: ":core", configuration: 'testArtifacts')
 
     }
 }
@@ -285,9 +285,9 @@ project('change') {
     description = "Decision Tree Change Management"
 
     dependencies {
-        compile project(':core')
+        api project(':core')
 
-        testCompile project(path: ":core", configuration: 'testArtifacts')
+        testImplementation project(path: ":core", configuration: 'testArtifacts')
     }
 }
 
@@ -295,9 +295,9 @@ project('examples') {
     description = "Decision Tree Examples"
 
     dependencies {
-        compile project(':core')
-        compile project(':change')
-        compile project(':persistence-json-jackson')
+        api project(':core')
+        api project(':change')
+        api project(':persistence-json-jackson')
     }
 }
 
@@ -305,15 +305,15 @@ task jacocoRootReport(type: JacocoReport, group: 'Coverage reports') {
     description = 'Generates an aggregate report from all subprojects'
     dependsOn(subprojects.jacocoTestReport)
 
-    additionalSourceDirs = files(subprojects.sourceSets.main.allSource.srcDirs)
-    sourceDirectories = files(subprojects.sourceSets.main.allSource.srcDirs)
-    classDirectories = files(subprojects.sourceSets.main.output)
-    executionData = files(subprojects.jacocoTestReport.executionData)
+    additionalSourceDirs.from(files(subprojects.sourceSets.main.allSource.srcDirs))
+    sourceDirectories.from(files(subprojects.sourceSets.main.allSource.srcDirs))
+    classDirectories.from(files(subprojects.sourceSets.main.output))
+    executionData.from(files(subprojects.jacocoTestReport.executionData))
 
     reports {
-        html.enabled = true
-        xml.enabled = true
-        csv.enabled = false
+        html.required = true
+        xml.required = true
+        csv.required = false
     }
     doFirst {
         executionData = files(executionData.findAll { it.exists() })

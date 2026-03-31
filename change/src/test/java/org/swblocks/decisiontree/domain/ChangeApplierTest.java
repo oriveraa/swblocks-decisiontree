@@ -18,19 +18,17 @@ package org.swblocks.decisiontree.domain;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.swblocks.decisiontree.change.domain.Change;
 import org.swblocks.jbl.test.utils.JblTestClassUtils;
 
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.powermock.api.mockito.PowerMockito.mock;
 
 /**
  * Test cases for {@link ChangeApplier}.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({DecisionTreeRuleSet.class, Change.class})
+@RunWith(MockitoJUnitRunner.class)
 public class ChangeApplierTest {
     @Test
     public void hasPrivateConstructor() {
