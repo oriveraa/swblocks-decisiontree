@@ -32,6 +32,7 @@ import org.swblocks.jbl.eh.Result;
 import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
 import com.esotericsoftware.kryo.io.Output;
+import com.esotericsoftware.kryo.util.DefaultInstantiatorStrategy;
 import de.javakaffee.kryoserializers.UnmodifiableCollectionsSerializer;
 
 import static org.junit.Assert.assertEquals;
@@ -53,7 +54,7 @@ public class TreeSerializationTest {
         // no default no-arg constructors
         kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
         // NPE - collections not initialised correctly
-        final InstantiatorStrategy defaultInstantiatorStrategy = new Kryo.DefaultInstantiatorStrategy();
+        final InstantiatorStrategy defaultInstantiatorStrategy = new DefaultInstantiatorStrategy();
         kryo.getRegistration(ArrayList.class)
                 .setInstantiator(defaultInstantiatorStrategy.newInstantiatorOf(ArrayList.class));
         kryo.getRegistration(ConcurrentHashMap.KeySetView.class)
@@ -86,7 +87,7 @@ public class TreeSerializationTest {
         // no default no-arg constructors
         kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
 
-        final InstantiatorStrategy defaultInstantiatorStrategy = new Kryo.DefaultInstantiatorStrategy();
+        final InstantiatorStrategy defaultInstantiatorStrategy = new DefaultInstantiatorStrategy();
         kryo.getRegistration(ArrayList.class)
                 .setInstantiator(defaultInstantiatorStrategy.newInstantiatorOf(ArrayList.class));
         kryo.getRegistration(HashSet.class)

@@ -28,8 +28,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Answers;
 import org.mockito.Mock;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.swblocks.decisiontree.change.domain.Audit;
 import org.swblocks.decisiontree.change.domain.Change;
 import org.swblocks.decisiontree.change.domain.ChangeSet;
@@ -62,11 +61,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyInt;
-import static org.mockito.Matchers.anyListOf;
-import static org.mockito.Matchers.anyObject;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -75,8 +73,7 @@ import static org.mockito.Mockito.when;
 /**
  * Test class for {@link CassandraLoader}.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(CodecRegistry.class)
+@RunWith(MockitoJUnitRunner.Silent.class)
 public class CassandraLoaderTest {
     private static final String RULE_SET_NAME = "ruleSetName";
     private static final Instant NOW = Instant.now();
@@ -133,16 +130,14 @@ public class CassandraLoaderTest {
         when(this.session.prepare(anyString())).thenReturn(this.preparedStatement);
         when(this.preparedStatement.bind()).thenReturn(this.boundStatement);
         when(this.boundStatement.setString(anyInt(), anyString())).thenReturn(this.boundStatement);
-        when(this.boundStatement.setUUID(anyInt(), anyObject())).thenReturn(this.boundStatement);
-        when(this.boundStatement.setList(anyInt(), anyListOf(String.class))).thenReturn(this.boundStatement);
-        when(this.boundStatement.setList(anyInt(), anyListOf(UUID.class))).thenReturn(this.boundStatement);
-        when(this.boundStatement.set(anyInt(), anyObject(), any(InstantCodec.class))).thenReturn(this.boundStatement);
+        when(this.boundStatement.setUUID(anyInt(), any())).thenReturn(this.boundStatement);
+        when(this.boundStatement.setList(anyInt(), anyList())).thenReturn(this.boundStatement);
+        when(this.boundStatement.set(anyInt(), any(), any(InstantCodec.class))).thenReturn(this.boundStatement);
         when(this.boundStatement.setToNull(anyInt())).thenReturn(this.boundStatement);
         when(this.boundStatement.setString(anyString(), anyString())).thenReturn(this.boundStatement);
-        when(this.boundStatement.setUUID(anyString(), anyObject())).thenReturn(this.boundStatement);
-        when(this.boundStatement.setList(anyString(), anyListOf(String.class))).thenReturn(this.boundStatement);
-        when(this.boundStatement.setList(anyString(), anyListOf(UUID.class))).thenReturn(this.boundStatement);
-        when(this.boundStatement.set(anyString(), anyObject(), any(InstantCodec.class)))
+        when(this.boundStatement.setUUID(anyString(), any())).thenReturn(this.boundStatement);
+        when(this.boundStatement.setList(anyString(), anyList())).thenReturn(this.boundStatement);
+        when(this.boundStatement.set(anyString(), any(), any(InstantCodec.class)))
                 .thenReturn(this.boundStatement);
         when(this.boundStatement.setToNull(anyString())).thenReturn(this.boundStatement);
     }

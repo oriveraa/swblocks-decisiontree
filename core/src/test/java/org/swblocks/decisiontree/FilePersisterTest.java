@@ -26,7 +26,7 @@ import java.util.zip.ZipInputStream;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.swblocks.decisiontree.domain.DecisionTreeRuleSet;
 import org.swblocks.decisiontree.domain.builders.RuleBuilderSerialiser;
 import org.swblocks.decisiontree.util.CommisionRuleSetSupplier;
